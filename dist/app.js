@@ -83,6 +83,7 @@ const eventTypes = {
 
 const lifeModules = {
   wishes: { icon: "♡", color: "#c54870" },
+  bucketlist: { icon: "☆", color: "#a8557a" },
   cycle: { icon: "◉", color: "#a83264" },
   habits: { icon: "✓", color: "#2f9b87" },
   tasks: { icon: "☑", color: "#6f62bb" },
@@ -365,6 +366,14 @@ function personalGiftSeeds(updatedAt = new Date().toISOString()) {
     { id: "us-home-together", module: "us", title: "Unser gemeinsames Zuhause gestalten", category: "goal", date: "", note: "Schritt für Schritt einen Ort schaffen, der sich nach uns anfühlt.", done: false, updatedAt },
     { id: "us-memories-together", module: "us", title: "Viele neue Erinnerungen sammeln", category: "goal", date: "", note: "Gemeinsame Ausflüge, kleine Abenteuer und ganz normale schöne Tage.", done: false, updatedAt }
   ];
+  const bucketlist = [
+    { id: "bucket-trip-together", module: "bucketlist", title: "Eine gemeinsame Traumreise machen", category: "travel", date: "", note: "Ein Reiseziel aussuchen, das wir beide unbedingt sehen möchten.", done: false, updatedAt },
+    { id: "bucket-sunrise-sea", module: "bucketlist", title: "Zusammen einen Sonnenaufgang am Meer erleben", category: "experience", date: "", note: "Früh aufstehen, etwas zu trinken mitnehmen und den Moment genießen.", done: false, updatedAt },
+    { id: "bucket-new-restaurant", module: "bucketlist", title: "Ein ganz neues Restaurant ausprobieren", category: "food", date: "", note: "Eine Küche auswählen, die wir beide noch nicht kennen.", done: false, updatedAt },
+    { id: "bucket-theme-park", module: "bucketlist", title: "Einen gemeinsamen Tag im Freizeitpark verbringen", category: "experience", date: "", note: "Mit vielen Fotos und unserer Lieblingssüßigkeit.", done: false, updatedAt },
+    { id: "bucket-photo-places", module: "bucketlist", title: "An jedem besonderen Ort ein gemeinsames Foto machen", category: "together", date: "", note: "So entsteht nach und nach unsere eigene Erinnerungswand.", done: false, updatedAt },
+    { id: "bucket-spontaneous-day", module: "bucketlist", title: "Einen vollkommen spontanen Tag zu zweit erleben", category: "together", date: "", note: "Ohne großen Plan – einfach gemeinsam losfahren.", done: false, updatedAt }
+  ];
   const coupons = [
     "Gemeinsam einkaufen gehen",
     "Kinodate",
@@ -388,7 +397,7 @@ function personalGiftSeeds(updatedAt = new Date().toISOString()) {
     "Bowling-Date",
     "Ein „Du entscheidest“-Tag"
   ].map((title, index) => ({ id: `coupon-personal-${index + 1}`, module: "coupons", title, note: "Einlösbar, wann immer du möchtest ♡", date: "", done: false, updatedAt }));
-  return [...reasons, ...story, ...motivations, ...us, ...coupons];
+  return [...reasons, ...story, ...motivations, ...us, ...bucketlist, ...coupons];
 }
 
 function personalCalendarSeeds(updatedAt = new Date().toISOString()) {
@@ -414,7 +423,7 @@ function initialState(name) {
     lifeChecks: {},
     dashboardHidden: {},
     prayerLocation: null,
-    lifeVersion: 6,
+    lifeVersion: 7,
     updatedAt: new Date().toISOString()
   };
 }
@@ -471,6 +480,12 @@ function applyDataMigrations() {
     const eventIds = new Set((state.events || []).map((item) => item.id));
     personalCalendarSeeds().forEach((item) => { if (!eventIds.has(item.id)) state.events.push(item); });
     state.lifeVersion = 6;
+    changed = true;
+  }
+  if ((state.lifeVersion || 0) < 7) {
+    const ids = new Set(state.lifeItems.map((item) => item.id));
+    personalGiftSeeds().forEach((item) => { if (!ids.has(item.id)) state.lifeItems.push(item); });
+    state.lifeVersion = 7;
     changed = true;
   }
   if ((state.ratingScaleVersion || 0) < 2) {
@@ -693,7 +708,8 @@ function milestoneCountdown(milestone, now = new Date()) {
 
 function countdownHTML() {
   const milestones = relationshipMilestones.map((milestone) => milestoneCountdown(milestone));
-  const next = milestones.find((milestone) => !milestone.passed) || milestones[milestones.length - 1];
+  const today = localISO(new Date());
+  const next = milestones.find((milestone) => milestone.date > today) || milestones[milestones.length - 1];
   const headline = next.isToday ? t("countdown.today") : next.passed ? t("countdown.completed") : t("countdown.daysHeadline", { count: next.days });
   const nextLine = next.passed
     ? t("countdown.memory")
@@ -887,6 +903,9 @@ function moduleItems(module) {
     const rank = { high: 0, medium: 1, low: 2 };
     return items.sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)) || (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1) || a.title.localeCompare(b.title));
   }
+  if (module === "bucketlist") {
+    return items.sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)) || (a.date || "9999-12-31").localeCompare(b.date || "9999-12-31") || a.title.localeCompare(b.title));
+  }
   return items.sort((a, b) => (b.date || b.updatedAt || "").localeCompare(a.date || a.updatedAt || ""));
 }
 
@@ -908,6 +927,7 @@ function lifeModuleSummary(module, items) {
     return t("life.financeSummary", { expenses: formatRating(expenses), goals: formatRating(goals) });
   }
   if (module === "reasons") return t("gift.reasonProgress", { count: Math.min(25, items.length) });
+  if (module === "bucketlist") return t("life.bucketlistProgress", { done: items.filter((item) => item.done).length, total: items.length });
   if (module === "coupons") return t("gift.couponProgress", { open: items.filter((item) => !item.done).length, total: items.length });
   if (module === "capsules") return t("gift.capsuleProgress", { count: items.filter((item) => !item.date || item.date <= localISO(new Date())).length, total: items.length });
   return t("life.entryCount", { count: items.length });
@@ -928,7 +948,7 @@ function lifeItemMeta(item) {
 function lifeItemHTML(item, index = 0) {
   const module = lifeModules[item.module];
   const today = localISO(new Date());
-  const checkable = item.module === "habits" || item.module === "tasks" || item.module === "duas" || item.module === "coupons" || (item.module === "us" && item.category === "goal");
+  const checkable = item.module === "habits" || item.module === "tasks" || item.module === "duas" || item.module === "coupons" || item.module === "bucketlist" || (item.module === "us" && item.category === "goal");
   const done = item.module === "habits" ? Boolean(state.lifeChecks?.[today]?.[item.id]) : Boolean(item.done);
   const title = item.module === "moods" ? `${item.mood || "😊"} ${item.title || t("life.moodEntry")}` : item.module === "cycle" ? t("life.cycleEntry") : item.id === "birthday-her" ? t("life.myBirthday") : item.title;
   const locked = item.module === "capsules" && item.date && item.date > today;
@@ -997,6 +1017,7 @@ function lifeFormFields(module, item) {
     case "wishes": {
       return `${title(t("life.wishName"))}<div class="form-grid">${select("category", t("common.type"), ["sweets", "fashion", "beauty", "book", "other"])}${select("priority", t("gift.priority"), ["high", "medium", "low"])}</div><div class="form-grid">${date(t("life.wishDate"))}<label><span>${t("gift.price")}</span><input name="price" type="number" inputmode="decimal" min="0" step="0.01" value="${item.price || ""}" /></label></div><label><span>${t("life.productLink")}</span><input name="link" type="url" inputmode="url" value="${escapeHTML(item.link || "")}" placeholder="https://…" /></label>${imageFields()}${note()}`;
     }
+    case "bucketlist": return `${title(t("life.bucketlistWish"), t("life.bucketlistPlaceholder"))}<div class="form-grid">${select("category", t("common.type"), ["travel", "food", "experience", "together", "other"])}${date(t("life.bucketlistDate"))}</div>${note(t("common.note"), t("life.bucketlistNote"))}`;
     case "cycle": return `<div class="form-grid">${date(t("life.cycleStart"), true)}<label><span>${t("life.cycleEnd")}</span><input type="date" name="endDate" value="${item.endDate || ""}" /></label></div>${note(t("life.symptoms"), t("life.symptomsPlaceholder"))}`;
     case "habits": return `${title(t("life.habitName"), t("life.habitPlaceholder"))}${note()}`;
     case "tasks": return `${title(t("life.taskName"))}<div class="form-grid">${select("category", t("common.type"), ["task", "shopping"])}${date(t("life.dueDate"))}</div>${note()}`;
@@ -1594,5 +1615,5 @@ async function initializeAccess() {
 initializeAccess();
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=17"));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=18"));
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "senin-dunyan-v17";
+const CACHE_NAME = "senin-dunyan-v18";
 const APP_FILES = ["./", "./index.html", "./styles.css", "./i18n.js", "./catalog.js", "./posters.js", "./app.js", "./manifest.webmanifest", "./assets/app-icon.svg"];
 
 self.addEventListener("install", (event) => {

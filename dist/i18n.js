@@ -386,7 +386,7 @@ Object.assign(window.SENIN_DUNYAN_I18N.tr, {
 
 Object.assign(window.SENIN_DUNYAN_I18N.de, {
   "nav.search": "Suche",
-  "countdown.eyebrow": "Unsere großen Tage", "countdown.civil": "Standesamt", "countdown.henna": "Kına-Abend", "countdown.wedding": "Hochzeit",
+  "countdown.eyebrow": "Unsere großen Tage", "countdown.civil": "Nikah / Standesamt", "countdown.henna": "Kına-Abend", "countdown.wedding": "Hochzeit",
   "countdown.daysHeadline": "Noch {count} Tage", "countdown.untilEvent": "{event} · {date}", "countdown.today": "Heute ist es so weit!", "countdown.completed": "Unsere großen Tage",
   "countdown.memory": "Diese besonderen Tage bleiben für immer ein Teil unserer Geschichte.", "countdown.days": "Tage", "countdown.hours": "Stunden", "countdown.minutes": "Minuten", "countdown.daysShort": "{count} Tage", "countdown.todayShort": "Heute", "countdown.done": "Erlebt",
   "birthday.oneDayLeft": "Noch 1 Tag",
@@ -419,6 +419,12 @@ Object.assign(window.SENIN_DUNYAN_I18N.de, {
   "settings.reminders": "Erinnerungen", "settings.remindersText": "Die App kann dich beim Öffnen an heutige Termine und Aufgaben erinnern.", "settings.enableReminders": "Erinnerungen aktivieren",
   "settings.dashboard": "Startseite", "settings.dashboardText": "Bestimme selbst, welche Karten auf deiner Startseite sichtbar sind.", "settings.card.birthday": "Geburtstag", "settings.card.hadith": "Hadith", "settings.card.motivation": "Motivation", "settings.card.love": "Liebesbotschaft", "settings.card.prayers": "Gebete", "settings.card.upcoming": "Bevorstehende Termine",
   "settings.yearReview": "Jahresrückblick", "settings.yearReviewText": "Erstelle aus deinen Erinnerungen eine schöne Seite und speichere sie über Drucken als PDF.", "settings.openReview": "Rückblick öffnen", "settings.removeImage": "Profilbild entfernen", "settings.imageSaved": "Dein Profilbild wurde gespeichert.", "settings.imageError": "Das Profilbild konnte nicht verwendet werden."
+});
+
+Object.assign(window.SENIN_DUNYAN_I18N.de, {
+  "life.bucketlist": "Bucketlist", "life.bucketlistTitle": "Unsere gemeinsame Bucketlist", "life.bucketlistEmpty": "Euer nächstes gemeinsames Abenteuer wartet hier.",
+  "life.bucketlistProgress": "{done} von {total} gemeinsam erlebt", "life.bucketlistWish": "Unser Wunsch", "life.bucketlistPlaceholder": "Was möchten wir gemeinsam erleben?", "life.bucketlistDate": "Wunschdatum", "life.bucketlistNote": "Notizen, Ideen oder ein besonderer Ort …",
+  "life.option.travel": "Reise", "life.option.food": "Essen", "life.option.experience": "Erlebnis", "life.option.together": "Gemeinsame Zeit"
 });
 
 Object.assign(window.SENIN_DUNYAN_I18N.tr, {
@@ -456,4 +462,10 @@ Object.assign(window.SENIN_DUNYAN_I18N.tr, {
   "settings.reminders": "Hatırlatmalar", "settings.remindersText": "Uygulama açıldığında bugünkü randevu ve görevleri hatırlatabilir.", "settings.enableReminders": "Hatırlatmaları aç",
   "settings.dashboard": "Ana sayfa", "settings.dashboardText": "Ana sayfanda hangi kartların görüneceğini sen seç.", "settings.card.birthday": "Doğum günü", "settings.card.hadith": "Hadis", "settings.card.motivation": "Motivasyon", "settings.card.love": "Sevgi mesajı", "settings.card.prayers": "Namazlar", "settings.card.upcoming": "Yaklaşan kayıtlar",
   "settings.yearReview": "Yıl özeti", "settings.yearReviewText": "Anılarından güzel bir sayfa oluştur ve yazdırma menüsünden PDF olarak kaydet.", "settings.openReview": "Özeti aç", "settings.removeImage": "Profil fotoğrafını kaldır", "settings.imageSaved": "Profil fotoğrafın kaydedildi.", "settings.imageError": "Profil fotoğrafı kullanılamadı."
+});
+
+Object.assign(window.SENIN_DUNYAN_I18N.tr, {
+  "life.bucketlist": "Hayal listemiz", "life.bucketlistTitle": "Birlikte yapmak istediklerimiz", "life.bucketlistEmpty": "Bir sonraki ortak maceranız burada sizi bekliyor.",
+  "life.bucketlistProgress": "{total} hayalden {done} tanesi gerçekleşti", "life.bucketlistWish": "Ortak hayalimiz", "life.bucketlistPlaceholder": "Birlikte ne yapmak istiyoruz?", "life.bucketlistDate": "İstek tarihi", "life.bucketlistNote": "Notlar, fikirler veya özel bir yer …",
+  "life.option.travel": "Seyahat", "life.option.food": "Yemek", "life.option.experience": "Deneyim", "life.option.together": "Birlikte zaman"
 });
