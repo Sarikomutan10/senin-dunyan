@@ -5,6 +5,7 @@ const LANGUAGE_KEY = "senin-dunyan-language";
 const INITIAL_PIN = "21092001";
 const INITIAL_NAME = "Aşkım";
 const BIRTHDAY = "2026-09-21";
+const KREFELD_LOCATION = { latitude: 51.3388, longitude: 6.5853, name: "Krefeld", preset: "krefeld" };
 const i18n = window.SENIN_DUNYAN_I18N;
 let uiLanguage = localStorage.getItem(LANGUAGE_KEY) === "tr" ? "tr" : "de";
 
@@ -98,7 +99,7 @@ const lifeModules = {
 };
 
 const giftModuleKeys = ["photos", "reasons", "letters", "capsules", "story", "coupons", "love"];
-const hiddenLifeModuleKeys = ["letters", "capsules", "love"];
+const hiddenLifeModuleKeys = ["birthdays", "letters", "capsules", "love"];
 
 const motivationKeys = Array.from({ length: 12 }, (_, index) => `motivation.${index + 1}`);
 
@@ -151,7 +152,8 @@ const mediaCatalog = [
   { id: "catalog-hp-deathly-hallows-1", title: "Harry Potter und die Heiligtümer des Todes – Teil 1", type: "movie", collection: "Harry Potter" },
   { id: "catalog-hp-deathly-hallows-2", title: "Harry Potter und die Heiligtümer des Todes – Teil 2", type: "movie", collection: "Harry Potter" }
 ];
-const completeMediaCatalog = [...mediaCatalog, ...(window.SENIN_DUNYAN_EXTRA_MEDIA || [])];
+const mediaPosters = window.SENIN_DUNYAN_POSTERS || {};
+const completeMediaCatalog = [...mediaCatalog, ...(window.SENIN_DUNYAN_EXTRA_MEDIA || [])].map((item) => ({ ...item, poster: mediaPosters[item.id] || "" }));
 
 const authScreen = document.querySelector("#auth-screen");
 const setupForm = document.querySelector("#setup-form");
@@ -181,6 +183,7 @@ let activeLifeModule = "wishes";
 let searchQuery = "";
 let prayerTimes = null;
 let qiblaDirection = null;
+let prayerTimesLocation = "";
 let saveQueue = Promise.resolve();
 let toastTimer = null;
 let autoLockTimer = null;
@@ -327,15 +330,35 @@ function personalGiftSeeds(updatedAt = new Date().toISOString()) {
     "Ich liebe es, dass du auf dich und auch auf mich achtest!",
     "Ich liebe es, dass du immer an meiner Seite geblieben bist und auch weiterhin an meiner Seite bleibst!",
     "Ich liebe deine Augen!",
-    "Ich liebe alles an dir!"
+    "Ich liebe alles an dir!",
+    "Ich liebe deine Stimme!",
+    "Ich liebe deinen Humor und wie du mich zum Lachen bringst!",
+    "Ich liebe es, wie sicher und geborgen ich mich bei dir fühle!",
+    "Ich liebe deine Geduld mit mir!",
+    "Ich liebe deine Stärke, selbst an schwierigen Tagen!",
+    "Ich liebe es, wie du dich über kleine Dinge freuen kannst!",
+    "Ich liebe deine Art, unsere Zukunft mit mir zu planen!",
+    "Ich liebe es, wie wir miteinander reden und auch schweigen können!",
+    "Ich liebe deinen Mut, deinen eigenen Weg zu gehen!",
+    "Ich liebe es, wie liebevoll du mit deiner Familie umgehst!",
+    "Ich liebe jede Erinnerung, die wir gemeinsam geschaffen haben!",
+    "Ich liebe die Person, die ich an deiner Seite sein darf!",
+    "Ich liebe dich heute, morgen und an jedem Tag, der noch kommt!"
   ].map((title, index) => ({ id: `reason-personal-${index + 1}`, module: "reasons", title, note: "", date: "", updatedAt }));
   const story = [
     ["story-together-2020", "Zusammengekommen · Birlikte olduğumuz gün", "2020-12-05"],
     ["story-proposal-2025", "Heiratsantrag · Evlilik teklifi", "2025-09-06"],
     ["story-isteme-2025", "Kız isteme · Das Familienversprechen", "2025-09-13"],
     ["story-engagement-2025", "Verlobung · Nişan", "2025-09-20"],
-    ["story-civil-wedding-2027", "Standesamt · Resmî nikâh", "2027-04-16"]
+    ["story-civil-wedding-2027", "Standesamt · Resmî nikâh", "2027-04-16"],
+    ["story-henna-2027", "Hennaabend · Kına gecesi", "2027-11-05"],
+    ["story-wedding-2027", "Unsere Hochzeit · Düğünümüz", "2027-11-14"]
   ].map(([id, title, date]) => ({ id, module: "story", title, date, note: "", image: "", updatedAt }));
+  const motivations = Array.from({ length: 12 }, (_, index) => ({ id: `motivation-seed-${index + 1}`, module: "motivation", title: i18n.de[`motivation.${index + 1}`], note: "", date: "", updatedAt }));
+  const us = [
+    { id: "us-home-together", module: "us", title: "Unser gemeinsames Zuhause gestalten", category: "goal", date: "", note: "Schritt für Schritt einen Ort schaffen, der sich nach uns anfühlt.", done: false, updatedAt },
+    { id: "us-memories-together", module: "us", title: "Viele neue Erinnerungen sammeln", category: "goal", date: "", note: "Gemeinsame Ausflüge, kleine Abenteuer und ganz normale schöne Tage.", done: false, updatedAt }
+  ];
   const coupons = [
     "Gemeinsam einkaufen gehen",
     "Kinodate",
@@ -359,7 +382,15 @@ function personalGiftSeeds(updatedAt = new Date().toISOString()) {
     "Bowling-Date",
     "Ein „Du entscheidest“-Tag"
   ].map((title, index) => ({ id: `coupon-personal-${index + 1}`, module: "coupons", title, note: "Einlösbar, wann immer du möchtest ♡", date: "", done: false, updatedAt }));
-  return [...reasons, ...story, ...coupons];
+  return [...reasons, ...story, ...motivations, ...us, ...coupons];
+}
+
+function personalCalendarSeeds(updatedAt = new Date().toISOString()) {
+  return [
+    { id: "civil-wedding-2027-04-16", title: "Standesamt · Resmî nikâh 💍", type: "appointment", startDate: "2027-04-16", endDate: "2027-04-16", startTime: "", endTime: "", notes: "Unser standesamtlicher Hochzeitstag.", updatedAt },
+    { id: "henna-2027-11-05", title: "Hennaabend · Kına gecesi", type: "appointment", startDate: "2027-11-05", endDate: "2027-11-05", startTime: "", endTime: "", notes: "Unser gemeinsamer Kına-Abend.", updatedAt },
+    { id: "wedding-2027-11-14", title: "Unsere Hochzeit · Düğünümüz 💍", type: "appointment", startDate: "2027-11-14", endDate: "2027-11-14", startTime: "", endTime: "", notes: "Unser großer Hochzeitstag.", updatedAt }
+  ];
 }
 
 function initialState(name) {
@@ -367,32 +398,17 @@ function initialState(name) {
   return {
     version: 1,
     profile: { name: name.trim(), birthday: BIRTHDAY, theme: "wine", image: "", createdAt: new Date().toISOString() },
-    events: [
-      {
-        id: "civil-wedding-2027-04-16",
-        title: "Nikâh günümüz 💍",
-        type: "appointment",
-        startDate: "2027-04-16",
-        endDate: "2027-04-16",
-        startTime: "",
-        endTime: "",
-        notes: "Resmî nikâhımızın günü.",
-        updatedAt: new Date().toISOString()
-      }
-    ],
+    events: personalCalendarSeeds(createdAt),
     diary: [],
     watchlist: completeMediaCatalog.map((item) => ({ ...item, status: "planned", rating: null, notes: "", updatedAt: createdAt })),
-    mediaCatalogVersion: 2,
+    mediaCatalogVersion: 3,
     ratingScaleVersion: 2,
     prayers: {},
-    lifeItems: [
-      { id: "birthday-her", module: "birthdays", title: "Mein Geburtstag", category: "birthday", date: BIRTHDAY, note: "", updatedAt: createdAt },
-      ...personalGiftSeeds(createdAt)
-    ],
+    lifeItems: personalGiftSeeds(createdAt),
     lifeChecks: {},
     dashboardHidden: {},
     prayerLocation: null,
-    lifeVersion: 5,
+    lifeVersion: 6,
     updatedAt: new Date().toISOString()
   };
 }
@@ -442,6 +458,15 @@ function applyDataMigrations() {
     state.lifeVersion = 5;
     changed = true;
   }
+  if ((state.lifeVersion || 0) < 6) {
+    const ids = new Set(state.lifeItems.map((item) => item.id));
+    personalGiftSeeds().forEach((item) => { if (!ids.has(item.id)) state.lifeItems.push(item); });
+    state.lifeItems = state.lifeItems.filter((item) => item.id !== "birthday-her");
+    const eventIds = new Set((state.events || []).map((item) => item.id));
+    personalCalendarSeeds().forEach((item) => { if (!eventIds.has(item.id)) state.events.push(item); });
+    state.lifeVersion = 6;
+    changed = true;
+  }
   if ((state.ratingScaleVersion || 0) < 2) {
     state.watchlist.forEach((item) => {
       const oldRating = Number(item.rating || 0);
@@ -450,15 +475,23 @@ function applyDataMigrations() {
     state.ratingScaleVersion = 2;
     changed = true;
   }
-  if ((state.mediaCatalogVersion || 0) >= 2) return changed;
-  const existingTitles = new Set(state.watchlist.map((item) => normalizeMediaTitle(item.title)));
-  const updatedAt = new Date().toISOString();
-  completeMediaCatalog.forEach((item) => {
-    if (existingTitles.has(normalizeMediaTitle(item.title))) return;
-    state.watchlist.push({ ...item, status: "planned", rating: null, notes: "", updatedAt });
-  });
-  state.mediaCatalogVersion = 2;
-  return true;
+  if ((state.mediaCatalogVersion || 0) < 3) {
+    const existingByTitle = new Map(state.watchlist.map((item) => [normalizeMediaTitle(item.title), item]));
+    const updatedAt = new Date().toISOString();
+    completeMediaCatalog.forEach((item) => {
+      const existing = existingByTitle.get(normalizeMediaTitle(item.title));
+      if (existing) {
+        if (item.poster) existing.poster = item.poster;
+        existing.type ||= item.type;
+        existing.collection ||= item.collection;
+        return;
+      }
+      state.watchlist.push({ ...item, status: "planned", rating: null, notes: "", updatedAt });
+    });
+    state.mediaCatalogVersion = 3;
+    changed = true;
+  }
+  return changed;
 }
 
 async function encryptSnapshot(snapshot) {
@@ -651,7 +684,6 @@ function renderToday() {
     ${headerHTML(t("nav.today"), `${greeting}, ${escapeHTML(state.profile.name)}`, formatDate(new Date()), `${safeImageURL(state.profile.image) ? `<img class="profile-avatar" src="${escapeHTML(safeImageURL(state.profile.image))}" alt="" />` : ""}<button class="icon-button" data-action="lock" aria-label="${t("common.lock")}">⌁</button>`)}
     <div class="dashboard-grid">
       <div class="stack">
-        <div class="dashboard-card ${state.dashboardHidden?.birthday ? "dashboard-hidden" : ""}">${birthdayHTML()}</div>
         <section class="surface hadith-card dashboard-card ${state.dashboardHidden?.hadith ? "dashboard-hidden" : ""}">
           <div class="section-heading"><div><h2>${t("today.hadith")}</h2><p>${t("today.hadithHint")}</p></div><span class="hadith-mark" aria-hidden="true">“</span></div>
           <p class="hadith-text">${uiLanguage === "de" ? i18n.hadithDe[hadiths.indexOf(hadith)] : hadith.text}</p>
@@ -749,7 +781,9 @@ function renderWatch() {
     <div class="media-list">${sorted.length ? sorted.map((item) => {
       const hasRating = item.rating !== null && item.rating !== undefined && item.rating !== "";
       const collection = item.collection === "Ihre Liste" ? t("watch.personalList") : item.collection;
-      return `<article class="surface media-card"><div class="media-cover">${escapeHTML(item.title.charAt(0).toLocaleUpperCase(uiLanguage === "tr" ? "tr-TR" : "de-DE"))}</div><div class="media-meta"><h2>${escapeHTML(item.title)}</h2><p>${item.type === "series" ? t("common.series") : t("common.movie")} · ${statusLabels[item.status]}</p>${hasRating ? `<p class="rating-score"><strong>${formatRating(Number(item.rating))}</strong><span>/ 10</span></p>` : `<p>${t("watch.unrated")}</p>`}${item.notes ? `<p>${escapeHTML(item.notes)}</p>` : ""}<div class="media-tags">${collection ? `<span class="tag">${escapeHTML(collection)}</span>` : ""}<span class="tag">${statusLabels[item.status]}</span><button class="tiny-button" data-action="edit-media" data-id="${item.id}" aria-label="${t("common.edit")}">✎</button><button class="tiny-button" data-action="delete-media" data-id="${item.id}" aria-label="${t("common.delete")}">×</button></div></div></article>`;
+      const poster = safeImageURL(item.poster);
+      const initial = escapeHTML(item.title.charAt(0).toLocaleUpperCase(uiLanguage === "tr" ? "tr-TR" : "de-DE"));
+      return `<article class="surface media-card"><div class="media-cover">${poster ? `<img src="${escapeHTML(poster)}" alt="Cover von ${escapeHTML(item.title)}" loading="lazy" decoding="async" />` : ""}<span>${initial}</span></div><div class="media-meta"><h2>${escapeHTML(item.title)}</h2><p>${item.type === "series" ? t("common.series") : t("common.movie")} · ${statusLabels[item.status]}</p>${hasRating ? `<p class="rating-score"><strong>${formatRating(Number(item.rating))}</strong><span>/ 10</span></p>` : `<p>${t("watch.unrated")}</p>`}${item.notes ? `<p>${escapeHTML(item.notes)}</p>` : ""}<div class="media-tags">${collection ? `<span class="tag">${escapeHTML(collection)}</span>` : ""}<span class="tag">${statusLabels[item.status]}</span><button class="tiny-button" data-action="edit-media" data-id="${item.id}" aria-label="${t("common.edit")}">✎</button><button class="tiny-button" data-action="delete-media" data-id="${item.id}" aria-label="${t("common.delete")}">×</button></div></div></article>`;
     }).join("") : emptyHTML("▷", t("watch.empty"))}</div>`;
 }
 
@@ -825,7 +859,7 @@ function lifeItemMeta(item) {
   return parts.join(" · ");
 }
 
-function lifeItemHTML(item) {
+function lifeItemHTML(item, index = 0) {
   const module = lifeModules[item.module];
   const today = localISO(new Date());
   const checkable = item.module === "habits" || item.module === "tasks" || item.module === "duas" || item.module === "coupons" || (item.module === "us" && item.category === "goal");
@@ -835,7 +869,7 @@ function lifeItemHTML(item) {
   const imageURL = ["wishes", "photos", "story", "capsules"].includes(item.module) && !locked ? safeImageURL(item.image) : "";
   const productURL = item.module === "wishes" ? safeExternalURL(item.link) : "";
   return `<article class="life-entry ${done ? "done" : ""}">
-    ${imageURL ? `<img class="wish-thumb" src="${escapeHTML(imageURL)}" alt="" />` : locked ? `<span class="life-entry-icon locked" style="--module-color:${module.color}">🔒</span>` : checkable ? `<button class="life-check" data-action="toggle-life" data-id="${item.id}" aria-label="${t("life.toggle")}">${done ? "✓" : ""}</button>` : `<span class="life-entry-icon" style="--module-color:${module.color}">${module.icon}</span>`}
+    ${imageURL ? `<img class="wish-thumb" src="${escapeHTML(imageURL)}" alt="" />` : locked ? `<span class="life-entry-icon locked" style="--module-color:${module.color}">🔒</span>` : checkable ? `<button class="life-check" data-action="toggle-life" data-id="${item.id}" aria-label="${t("life.toggle")}">${done ? "✓" : ""}</button>` : `<span class="life-entry-icon" style="--module-color:${module.color}">${item.module === "reasons" ? index + 1 : module.icon}</span>`}
     <div class="life-entry-copy"><h3>${escapeHTML(title)}</h3>${lifeItemMeta(item) ? `<p>${escapeHTML(lifeItemMeta(item))}</p>` : ""}${locked ? `<small>${t("gift.lockedUntil", { date: formatDate(item.date, { day: "numeric", month: "long", year: "numeric" }) })}</small>` : `${item.note ? `<small>${escapeHTML(item.note)}</small>` : ""}${item.details ? `<small>${escapeHTML(item.details)}</small>` : ""}`}${productURL ? `<a class="wish-link" href="${escapeHTML(productURL)}" target="_blank" rel="noopener noreferrer">${t("life.openLink")} ↗</a>` : ""}${item.module === "wishes" ? `<button class="wish-bought ${done ? "done" : ""}" data-action="toggle-life" data-id="${item.id}">${done ? t("gift.bought") : t("gift.markBought")}</button>` : ""}</div>
     <div class="row-actions">${locked ? "" : `<button class="tiny-button" data-action="edit-life" data-id="${item.id}" aria-label="${t("common.edit")}">✎</button>`}<button class="tiny-button" data-action="delete-life" data-id="${item.id}" aria-label="${t("common.delete")}">×</button></div>
   </article>`;
@@ -879,7 +913,7 @@ function renderLife() {
     <p class="life-group-title">${t("gift.title")}</p><div class="life-module-grid gift-grid">${giftModules.map(lifeModuleButton).join("")}</div>
     <section class="surface life-panel">
       <div class="section-heading life-panel-heading"><div><p class="eyebrow">${module.icon} ${t(`life.${activeLifeModule}`)}</p><h2>${t(`life.${activeLifeModule}Title`)}</h2><p>${lifeModuleSummary(activeLifeModule, items)}</p></div>${addActions}</div>
-      ${activeLifeModule === "cycle" ? cycleInsightHTML(items) : ""}<div class="life-entry-list">${items.length ? items.map(lifeItemHTML).join("") : emptyHTML(module.icon, t(`life.${activeLifeModule}Empty`))}</div>
+      ${activeLifeModule === "cycle" ? cycleInsightHTML(items) : ""}<div class="life-entry-list">${items.length ? items.map((item, index) => lifeItemHTML(item, index)).join("") : emptyHTML(module.icon, t(`life.${activeLifeModule}Empty`))}</div>
     </section>`;
 }
 
@@ -1026,9 +1060,9 @@ function renderYearReview() {
 }
 
 function prayerToolsHTML() {
-  if (!prayerTimes) return `<section class="surface surface-inner prayer-tools"><div><p class="eyebrow">${t("prayer.locationTitle")}</p><h2>${t("prayer.timesAndQibla")}</h2><p>${t("prayer.locationText")}</p></div><button class="solid-button" data-action="load-prayer-times">${t("prayer.useLocation")}</button></section>`;
+  if (!prayerTimes) return `<section class="surface surface-inner prayer-tools"><div><p class="eyebrow">${t("prayer.locationTitle")}</p><h2>${t("prayer.timesAndQibla")}</h2><p>${t("prayer.locationText")}</p></div><div class="button-row"><button class="solid-button" data-action="load-krefeld-times">${t("prayer.useKrefeld")}</button><button class="soft-button" data-action="load-prayer-times">${t("prayer.useLocation")}</button></div></section>`;
   const names = [["Fajr", "sabah"], ["Dhuhr", "ogle"], ["Asr", "ikindi"], ["Maghrib", "aksam"], ["Isha", "yatsi"]];
-  return `<section class="surface surface-inner prayer-tools"><div class="section-heading"><div><h2>${t("prayer.todayTimes")}</h2><p>${t("prayer.timesHint")}</p></div><button class="soft-button" data-action="load-prayer-times">${t("prayer.refreshLocation")}</button></div><div class="prayer-time-grid">${names.map(([apiName, id]) => `<div><span>${t(`prayer.${id}`)}</span><strong>${escapeHTML(String(prayerTimes[apiName] || "").split(" ")[0])}</strong></div>`).join("")}</div><div class="qibla-card"><span class="qibla-arrow" style="transform:rotate(${Number(qiblaDirection || 0)}deg)">↑</span><div><strong>${t("prayer.qibla")}</strong><small>${Math.round(Number(qiblaDirection || 0))}° · ${t("prayer.qiblaHint")}</small></div></div></section>`;
+  return `<section class="surface surface-inner prayer-tools"><div class="section-heading"><div><h2>${t("prayer.todayTimes")}</h2><p>${escapeHTML(prayerTimesLocation || t("prayer.timesHint"))}</p></div><div class="button-row"><button class="soft-button" data-action="load-krefeld-times">${t("prayer.useKrefeld")}</button><button class="soft-button" data-action="load-prayer-times">${t("prayer.refreshLocation")}</button></div></div><div class="prayer-time-grid">${names.map(([apiName, id]) => `<div><span>${t(`prayer.${id}`)}</span><strong>${escapeHTML(String(prayerTimes[apiName] || "").split(" ")[0])}</strong></div>`).join("")}</div><div class="qibla-card"><span class="qibla-arrow" style="transform:rotate(${Number(qiblaDirection || 0)}deg)">↑</span><div><strong>${t("prayer.qibla")}</strong><small>${Math.round(Number(qiblaDirection || 0))}° · ${t("prayer.qiblaHint")}</small></div></div></section>`;
 }
 
 function qiblaBearing(latitude, longitude) {
@@ -1038,20 +1072,24 @@ function qiblaBearing(latitude, longitude) {
   return (toDeg(Math.atan2(Math.sin(delta), Math.cos(lat1) * Math.tan(lat2) - Math.sin(lat1) * Math.cos(delta))) + 360) % 360;
 }
 
-async function loadPrayerTimes(requestLocation = true) {
+async function loadPrayerTimes(requestLocation = true, useKrefeld = false) {
   try {
-    let location = state.prayerLocation;
-    if (requestLocation || !location) {
+    let location = useKrefeld ? KREFELD_LOCATION : state.prayerLocation;
+    if (useKrefeld) {
+      state.prayerLocation = { ...KREFELD_LOCATION };
+      await queueSave();
+    } else if (requestLocation || !location) {
       location = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition((position) => resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude }), reject, { enableHighAccuracy: false, timeout: 12000 }));
-      state.prayerLocation = { latitude: Number(location.latitude.toFixed(3)), longitude: Number(location.longitude.toFixed(3)) };
+      state.prayerLocation = { latitude: Number(location.latitude.toFixed(3)), longitude: Number(location.longitude.toFixed(3)), name: t("prayer.myLocation") };
       await queueSave();
     }
     const date = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date()).replaceAll("/", "-");
-    const response = await fetch(`https://api.aladhan.com/v1/timings/${date}?latitude=${encodeURIComponent(location.latitude)}&longitude=${encodeURIComponent(location.longitude)}&method=3`);
+    const response = await fetch(`https://api.aladhan.com/v1/timings/${date}?latitude=${encodeURIComponent(location.latitude)}&longitude=${encodeURIComponent(location.longitude)}&method=13&school=1`);
     if (!response.ok) throw new Error("times");
     const payload = await response.json();
     prayerTimes = payload.data.timings;
     qiblaDirection = qiblaBearing(location.latitude, location.longitude);
+    prayerTimesLocation = `${location.name || t("prayer.myLocation")} · ${t("prayer.diyanetMethod")}`;
     if (currentView === "prayer") renderPrayer();
   } catch {
     showToast(t("prayer.locationError"));
@@ -1071,8 +1109,7 @@ async function checkReminders(force = false) {
   const key = `reminders-${today}`;
   if (!force && sessionStorage.getItem(key)) return;
   const dueTasks = state.lifeItems.filter((item) => item.module === "tasks" && !item.done && item.date === today);
-  const birthdays = state.lifeItems.filter((item) => item.module === "birthdays" && item.date?.slice(5) === today.slice(5));
-  const messages = [...eventsForDate(today).map((item) => item.title), ...dueTasks.map((item) => item.title), ...birthdays.map((item) => item.title)];
+  const messages = [...eventsForDate(today).map((item) => item.title), ...dueTasks.map((item) => item.title)];
   if (!messages.length && !force) return;
   const body = messages.length ? messages.slice(0, 5).join(" · ") : t("notifications.testBody");
   try {
@@ -1085,7 +1122,7 @@ async function checkReminders(force = false) {
 function renderSettings() {
   const theme = state.profile.theme || "wine";
   const avatar = safeImageURL(state.profile.image);
-  const dashboardCards = ["birthday", "hadith", "motivation", "prayers", "upcoming"];
+  const dashboardCards = ["hadith", "motivation", "prayers", "upcoming"];
   viewContainer.innerHTML = `
     ${headerHTML(t("settings.eyebrow"), t("nav.settings"), t("settings.subtitle"))}
     <div class="settings-grid">
@@ -1402,6 +1439,7 @@ document.addEventListener("click", async (event) => {
     case "prayer-prev": prayerDate = localISO(addDays(parseISO(prayerDate), -1)); renderPrayer(); break;
     case "prayer-next": prayerDate = localISO(addDays(parseISO(prayerDate), 1)); renderPrayer(); break;
     case "load-prayer-times": await loadPrayerTimes(true); break;
+    case "load-krefeld-times": await loadPrayerTimes(false, true); break;
     case "enable-notifications": await enableNotifications(); break;
     case "life-module": activeLifeModule = module; renderLife(); break;
     case "new-life": openLifeForm(module); break;
@@ -1490,5 +1528,5 @@ async function initializeAccess() {
 initializeAccess();
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=15"));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=16"));
 }

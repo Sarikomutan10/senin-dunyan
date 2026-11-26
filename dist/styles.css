@@ -502,9 +502,11 @@ input:focus, textarea:focus, select:focus {
 .media-tab.active span { background: rgba(255,255,255,.18); }
 .media-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .media-card { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .9rem; padding: 1rem; }
-.media-cover { display: grid; place-items: center; width: 4.2rem; height: 5.4rem; border-radius: .85rem; color: #fff; background: linear-gradient(150deg, #9f3764, #43102e); font: 600 1.7rem/1 var(--serif); }
+.media-cover { position: relative; display: grid; place-items: center; width: 4.8rem; height: 6.8rem; overflow: hidden; border-radius: .85rem; color: #fff; background: linear-gradient(150deg, #9f3764, #43102e); font: 600 1.7rem/1 var(--serif); box-shadow: 0 .45rem 1.2rem rgba(65,16,44,.16); }
+.media-cover img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; background: var(--wine); }
+.media-cover span { position: relative; z-index: 0; }
 .media-meta { min-width: 0; }
-.media-meta h2 { margin: .1rem 0 .28rem; overflow: hidden; font: 600 1.08rem/1.2 var(--serif); text-overflow: ellipsis; white-space: nowrap; }
+.media-meta h2 { display: -webkit-box; overflow: hidden; margin: .1rem 0 .28rem; font: 600 1.08rem/1.2 var(--serif); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .media-meta p { margin: .22rem 0; color: var(--muted); font-size: .73rem; }
 .media-tags { display: flex; flex-wrap: wrap; gap: .32rem; margin-top: .55rem; }
 .tag { padding: .26rem .48rem; border-radius: 999px; color: var(--wine); background: var(--rose-soft); font-size: .62rem; font-weight: 740; }
@@ -516,11 +518,12 @@ input:focus, textarea:focus, select:focus {
 .date-switcher { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: 1rem; }
 .date-switcher strong { font: 600 1.15rem/1.2 var(--serif); text-align: center; }
 .prayer-list { display: grid; gap: .55rem; }
-.prayer-check { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .8rem; min-height: 4.1rem; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; cursor: pointer; }
+.prayer-check { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .8rem; min-height: 4.1rem; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: 1rem; color: var(--ink); background: #fff; cursor: pointer; }
 .prayer-check input { position: absolute; opacity: 0; pointer-events: none; }
 .custom-check { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid rgba(74,25,51,.2); border-radius: .65rem; color: transparent; background: var(--paper-soft); }
 .prayer-check.done .custom-check { color: #fff; border-color: var(--wine); background: var(--wine); }
 .prayer-check strong, .prayer-check small { display: block; }
+.prayer-check > span:not(.custom-check):not(.prayer-symbol) { color: var(--ink); }
 .prayer-check strong { font-size: .9rem; }
 .prayer-check small { margin-top: .18rem; color: var(--muted); font-size: .68rem; }
 .prayer-check .prayer-symbol { color: var(--gold); font-size: 1.15rem; }
@@ -593,7 +596,7 @@ input:focus, textarea:focus, select:focus {
 .dialog-form textarea { min-height: 8rem; resize: vertical; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: .55rem; margin-top: .3rem; }
-.dialog-close { width: 2.4rem; height: 2.4rem; flex-basis: 2.4rem; }
+.dialog-header .dialog-close { width: 2.4rem; height: 2.4rem; flex-basis: 2.4rem; }
 
 .toast {
   position: fixed;
@@ -731,15 +734,22 @@ body[data-theme="night"] { --wine: #322b63; --wine-deep: #15122f; --rose: #6a5aa
   .birthday-card h2 { font-size: 2.45rem; }
   .calendar-card { padding: .6rem; }
   .calendar-weekdays, .calendar-grid { gap: .15rem; }
-  .day-cell { min-height: 4.2rem; padding: .3rem; border-radius: .6rem; }
+  .day-cell { display: grid; align-content: start; justify-items: center; min-height: 4.2rem; padding: .3rem; border-radius: .6rem; text-align: center; }
+  .day-cell .event-dots { justify-content: center; }
   .event-label { display: none; }
   .diary-grid, .settings-grid { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; }
   .dialog-shell { padding: 1rem; }
+  .dialog-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  .dialog-actions > * { width: 100%; min-width: 0; white-space: nowrap; }
+  .dialog-actions > .danger-button:first-child { grid-column: 1 / -1; }
   .view-header > div:first-child { min-width: 0; }
   .view-header [data-action="lock"] { display: none; }
   .media-tabs { gap: .25rem; padding: .3rem; }
   .media-tab { padding: .45rem .35rem; font-size: .72rem; }
+  .media-card { grid-template-columns: 5rem minmax(0,1fr); gap: .75rem; padding: .9rem; }
+  .media-cover { width: 5rem; height: 7.15rem; }
+  .media-tags { align-items: center; }
   .motivation-card { grid-template-columns: auto minmax(0,1fr); }
   .motivation-card .section-link { grid-column: 2; justify-self: start; }
   .love-note-card { grid-template-columns: auto minmax(0,1fr); }
@@ -754,8 +764,8 @@ body[data-theme="night"] { --wine: #322b63; --wine-deep: #15122f; --rose: #6a5aa
   .prayer-time-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .prayer-time-grid > div { padding: .55rem .25rem; }
   .review-stats { grid-template-columns: repeat(2,1fr); }
-  .profile-image-form { grid-template-columns: auto minmax(0,1fr); }
-  .profile-image-form > button { grid-column: 2; justify-self: start; }
+  .profile-image-form { grid-template-columns: 1fr; }
+  .profile-image-form > *, .profile-image-form > button, .profile-image-form .inline-check { grid-column: 1; justify-self: stretch; }
   .toast { right: .75rem; bottom: calc(5rem + env(safe-area-inset-bottom)); left: .75rem; max-width: none; }
 }
 
