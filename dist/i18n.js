@@ -386,6 +386,9 @@ Object.assign(window.SENIN_DUNYAN_I18N.tr, {
 
 Object.assign(window.SENIN_DUNYAN_I18N.de, {
   "nav.search": "Suche",
+  "countdown.eyebrow": "Unsere großen Tage", "countdown.civil": "Standesamt", "countdown.henna": "Kına-Abend", "countdown.wedding": "Hochzeit",
+  "countdown.daysHeadline": "Noch {count} Tage", "countdown.untilEvent": "{event} · {date}", "countdown.today": "Heute ist es so weit!", "countdown.completed": "Unsere großen Tage",
+  "countdown.memory": "Diese besonderen Tage bleiben für immer ein Teil unserer Geschichte.", "countdown.days": "Tage", "countdown.hours": "Stunden", "countdown.minutes": "Minuten", "countdown.daysShort": "{count} Tage", "countdown.todayShort": "Heute", "countdown.done": "Erlebt",
   "birthday.oneDayLeft": "Noch 1 Tag",
   "search.eyebrow": "Alles finden", "search.subtitle": "Durchsuche Kalender, Tagebuch, Filme, Serien und alle Listen.", "search.placeholder": "Wonach suchst du?", "search.none": "Dazu wurde nichts gefunden.", "search.start": "Gib einen Begriff ein, um deine ganze Welt zu durchsuchen.",
   "calendar.repeat": "Wiederholung", "calendar.repeatNone": "Keine", "calendar.repeatDaily": "Täglich", "calendar.repeatWeekly": "Wöchentlich", "calendar.repeatMonthly": "Monatlich", "calendar.repeatUntil": "Wiederholen bis",
@@ -420,6 +423,9 @@ Object.assign(window.SENIN_DUNYAN_I18N.de, {
 
 Object.assign(window.SENIN_DUNYAN_I18N.tr, {
   "nav.search": "Ara",
+  "countdown.eyebrow": "Büyük günlerimiz", "countdown.civil": "Resmî nikâh", "countdown.henna": "Kına gecesi", "countdown.wedding": "Düğün",
+  "countdown.daysHeadline": "{count} gün kaldı", "countdown.untilEvent": "{event} · {date}", "countdown.today": "Bugün o gün!", "countdown.completed": "Büyük günlerimiz",
+  "countdown.memory": "Bu özel günler hikâyemizin daima bir parçası olacak.", "countdown.days": "Gün", "countdown.hours": "Saat", "countdown.minutes": "Dakika", "countdown.daysShort": "{count} gün", "countdown.todayShort": "Bugün", "countdown.done": "Yaşandı",
   "birthday.oneDayLeft": "1 gün kaldı",
   "search.eyebrow": "Her şeyi bul", "search.subtitle": "Takvim, günlük, film, dizi ve tüm listelerinde ara.", "search.placeholder": "Ne arıyorsun?", "search.none": "Bununla ilgili bir sonuç bulunamadı.", "search.start": "Bütün dünyanda aramak için bir kelime yaz.",
   "calendar.repeat": "Tekrar", "calendar.repeatNone": "Yok", "calendar.repeatDaily": "Her gün", "calendar.repeatWeekly": "Her hafta", "calendar.repeatMonthly": "Her ay", "calendar.repeatUntil": "Şu tarihe kadar",

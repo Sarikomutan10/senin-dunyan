@@ -427,6 +427,50 @@ input:focus, textarea:focus, select:focus {
 .countdown-chip strong { font: 600 1.4rem/1 var(--serif); }
 .countdown-chip small { margin-top: .25rem; color: rgba(255,255,255,.53); font-size: .65rem; text-transform: uppercase; letter-spacing: .09em; }
 
+.wedding-countdown {
+  display: grid;
+  grid-template-columns: minmax(0,1.15fr) minmax(19rem,.85fr);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.countdown-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 17rem;
+  padding: clamp(1.5rem,4vw,2.35rem);
+  color: #fffaf7;
+  background:
+    radial-gradient(circle at 86% 15%, rgba(247,200,215,.28), transparent 13rem),
+    linear-gradient(140deg, var(--wine) 0%, #48102f 63%, #25101d 100%);
+}
+.countdown-hero::after {
+  content: "♡";
+  position: absolute;
+  right: 1.5rem;
+  bottom: -3.6rem;
+  color: rgba(255,255,255,.07);
+  font: 500 13rem/1 var(--serif);
+}
+.countdown-hero .eyebrow { position: relative; z-index: 1; color: #f1cc83; }
+.countdown-hero h2 { position: relative; z-index: 1; margin: .35rem 0 .45rem; font: 550 clamp(2.5rem,5vw,4.4rem)/.95 var(--serif); letter-spacing: -.045em; }
+.countdown-next { position: relative; z-index: 1; margin: 0; color: rgba(255,255,255,.74); line-height: 1.5; }
+.countdown-clock { position: relative; z-index: 1; display: flex; align-items: start; gap: .6rem; margin-top: 1.35rem; }
+.countdown-clock > div { min-width: 4.65rem; padding: .72rem .75rem; border: 1px solid rgba(255,255,255,.16); border-radius: .9rem; background: rgba(255,255,255,.09); text-align: center; backdrop-filter: blur(8px); }
+.countdown-clock > span { padding-top: .65rem; color: rgba(255,255,255,.45); font: 600 1.5rem/1 var(--serif); }
+.countdown-clock strong, .countdown-clock small { display: block; }
+.countdown-clock strong { font: 650 1.6rem/1 var(--serif); }
+.countdown-clock small { margin-top: .32rem; color: rgba(255,255,255,.58); font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; }
+.milestone-list { display: grid; align-content: center; gap: .65rem; padding: 1.2rem; background: linear-gradient(155deg, rgba(255,255,255,.93), rgba(250,239,243,.88)); }
+.countdown-milestone { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .75rem; padding: .85rem; border: 1px solid transparent; border-radius: 1rem; }
+.countdown-milestone.active { border-color: rgba(177,60,110,.2); background: #fff; box-shadow: 0 .55rem 1.4rem rgba(80,22,51,.08); }
+.countdown-milestone.complete { opacity: .58; }
+.milestone-symbol { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .8rem; color: var(--rose); background: var(--rose-soft); font-size: 1.15rem; }
+.countdown-milestone.active .milestone-symbol { color: #fff; background: linear-gradient(145deg,var(--wine),var(--rose)); }
+.countdown-milestone strong, .countdown-milestone small { display: block; }
+.countdown-milestone strong { font: 600 1rem/1.2 var(--serif); }
+.countdown-milestone small { margin-top: .22rem; color: var(--muted); font-size: .7rem; }
+.milestone-distance { padding: .38rem .55rem; border-radius: 999px; color: var(--wine); background: var(--rose-soft); font-size: .68rem; font-weight: 760; white-space: nowrap; }
+
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .9rem; }
 .section-heading h2 { margin: 0; font: 600 1.22rem/1.2 var(--serif); }
 .section-heading p { margin: .22rem 0 0; color: var(--muted); font-size: .78rem; }
@@ -704,6 +748,8 @@ body[data-theme="night"] { --wine: #322b63; --wine-deep: #15122f; --rose: #6a5aa
   .dashboard-grid, .calendar-layout, .prayer-page-grid { grid-template-columns: 1fr; }
   .selected-day { position: static; }
   .media-list { grid-template-columns: 1fr; }
+  .wedding-countdown { grid-template-columns: 1fr; }
+  .countdown-hero { min-height: 15.5rem; }
   .life-module-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
 }
 
@@ -730,6 +776,17 @@ body[data-theme="night"] { --wine: #322b63; --wine-deep: #15122f; --rose: #6a5aa
   .bottom-nav .nav-button small { font-size: .61rem; font-weight: 720; }
   .bottom-nav .nav-button.active { color: var(--rose); background: var(--rose-soft); box-shadow: none; }
   .dashboard-grid, .stack { gap: .75rem; }
+  .wedding-countdown { margin-bottom: .75rem; }
+  .countdown-hero { min-height: auto; padding: 1.25rem; }
+  .countdown-hero h2 { font-size: 2.55rem; }
+  .countdown-hero::after { right: .3rem; bottom: -2.4rem; font-size: 9rem; }
+  .countdown-clock { gap: .35rem; }
+  .countdown-clock > div { min-width: 0; flex: 1 1 0; padding: .68rem .4rem; }
+  .countdown-clock > span { padding-top: .62rem; }
+  .milestone-list { gap: .35rem; padding: .7rem; }
+  .countdown-milestone { gap: .6rem; padding: .72rem .6rem; }
+  .milestone-symbol { width: 2.35rem; height: 2.35rem; }
+  .milestone-distance { padding: .34rem .45rem; font-size: .63rem; }
   .birthday-card { min-height: 13.2rem; padding: 1.25rem; }
   .birthday-card h2 { font-size: 2.45rem; }
   .calendar-card { padding: .6rem; }

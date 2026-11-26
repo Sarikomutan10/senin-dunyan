@@ -6,6 +6,11 @@ const INITIAL_PIN = "21092001";
 const INITIAL_NAME = "Aşkım";
 const BIRTHDAY = "2026-09-21";
 const KREFELD_LOCATION = { latitude: 51.3388, longitude: 6.5853, name: "Krefeld", preset: "krefeld" };
+const relationshipMilestones = [
+  { id: "civil", date: "2027-04-16", symbol: "◇", titleKey: "countdown.civil" },
+  { id: "henna", date: "2027-11-05", symbol: "✦", titleKey: "countdown.henna" },
+  { id: "wedding", date: "2027-11-14", symbol: "♡", titleKey: "countdown.wedding" }
+];
 const i18n = window.SENIN_DUNYAN_I18N;
 let uiLanguage = localStorage.getItem(LANGUAGE_KEY) === "tr" ? "tr" : "de";
 
@@ -187,6 +192,7 @@ let prayerTimesLocation = "";
 let saveQueue = Promise.resolve();
 let toastTimer = null;
 let autoLockTimer = null;
+let countdownTimer = null;
 
 function localISO(date) {
   const year = date.getFullYear();
@@ -559,6 +565,7 @@ function enterApp() {
   currentView = "today";
   updateNavigation();
   renderCurrentView();
+  startCountdownTimer();
   resetAutoLock();
   registerWebMCP();
   launchBirthdayCelebration();
@@ -585,6 +592,7 @@ function launchBirthdayCelebration() {
 
 function lockApp() {
   clearTimeout(autoLockTimer);
+  clearInterval(countdownTimer);
   state = null;
   encryptionKey = null;
   app.hidden = true;
@@ -666,6 +674,63 @@ function emptyHTML(icon, text) {
   return `<div class="empty-state"><span aria-hidden="true">${icon}</span><p>${text}</p></div>`;
 }
 
+function milestoneCountdown(milestone, now = new Date()) {
+  const target = parseISO(milestone.date);
+  target.setHours(0, 0, 0, 0);
+  const isToday = localISO(now) === milestone.date;
+  const difference = target.getTime() - now.getTime();
+  const totalMinutes = Math.max(0, Math.ceil(difference / 60000));
+  return {
+    ...milestone,
+    isToday,
+    passed: difference < 0 && !isToday,
+    days: Math.floor(totalMinutes / 1440),
+    hours: Math.floor((totalMinutes % 1440) / 60),
+    minutes: totalMinutes % 60,
+    daysLeft: Math.floor(totalMinutes / 1440)
+  };
+}
+
+function countdownHTML() {
+  const milestones = relationshipMilestones.map((milestone) => milestoneCountdown(milestone));
+  const next = milestones.find((milestone) => !milestone.passed) || milestones[milestones.length - 1];
+  const headline = next.isToday ? t("countdown.today") : next.passed ? t("countdown.completed") : t("countdown.daysHeadline", { count: next.days });
+  const nextLine = next.passed
+    ? t("countdown.memory")
+    : t("countdown.untilEvent", { event: t(next.titleKey), date: formatDate(next.date, { day: "numeric", month: "long", year: "numeric" }) });
+
+  return `<section class="surface wedding-countdown" id="wedding-countdown">
+    <div class="countdown-hero">
+      <p class="eyebrow">${t("countdown.eyebrow")}</p>
+      <h2>${headline}</h2>
+      <p class="countdown-next">${nextLine}</p>
+      ${next.passed ? "" : `<div class="countdown-clock" aria-label="${escapeHTML(nextLine)}">
+        <div><strong>${next.days}</strong><small>${t("countdown.days")}</small></div>
+        <span>:</span>
+        <div><strong>${String(next.hours).padStart(2, "0")}</strong><small>${t("countdown.hours")}</small></div>
+        <span>:</span>
+        <div><strong>${String(next.minutes).padStart(2, "0")}</strong><small>${t("countdown.minutes")}</small></div>
+      </div>`}
+    </div>
+    <div class="milestone-list">
+      ${milestones.map((milestone) => `<article class="countdown-milestone ${milestone.id === next.id ? "active" : ""} ${milestone.passed ? "complete" : ""}">
+        <span class="milestone-symbol" aria-hidden="true">${milestone.passed ? "✓" : milestone.symbol}</span>
+        <div><strong>${t(milestone.titleKey)}</strong><small>${formatDate(milestone.date, { day: "numeric", month: "long", year: "numeric" })}</small></div>
+        <span class="milestone-distance">${milestone.isToday ? t("countdown.todayShort") : milestone.passed ? t("countdown.done") : t("countdown.daysShort", { count: milestone.daysLeft })}</span>
+      </article>`).join("")}
+    </div>
+  </section>`;
+}
+
+function startCountdownTimer() {
+  clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    if (!state || currentView !== "today") return;
+    const countdown = document.querySelector("#wedding-countdown");
+    if (countdown) countdown.outerHTML = countdownHTML();
+  }, 30000);
+}
+
 function renderToday() {
   const today = localISO(new Date());
   const hour = new Date().getHours();
@@ -682,6 +747,7 @@ function renderToday() {
 
   viewContainer.innerHTML = `
     ${headerHTML(t("nav.today"), `${greeting}, ${escapeHTML(state.profile.name)}`, formatDate(new Date()), `${safeImageURL(state.profile.image) ? `<img class="profile-avatar" src="${escapeHTML(safeImageURL(state.profile.image))}" alt="" />` : ""}<button class="icon-button" data-action="lock" aria-label="${t("common.lock")}">⌁</button>`)}
+    ${countdownHTML()}
     <div class="dashboard-grid">
       <div class="stack">
         <section class="surface hadith-card dashboard-card ${state.dashboardHidden?.hadith ? "dashboard-hidden" : ""}">
@@ -1528,5 +1594,5 @@ async function initializeAccess() {
 initializeAccess();
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=16"));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=17"));
 }
